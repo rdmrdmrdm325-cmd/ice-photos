@@ -110,6 +110,8 @@
   .reviewbtn{margin:2px 0 12px;background:transparent;border:1.5px solid var(--line);color:var(--text);border-radius:99px;padding:8px 15px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;min-height:42px}
   .reviewbtn.done{background:var(--accent2);border-color:var(--accent2);color:#fff}
   button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#dropzone:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .demobtn{width:100%;min-height:52px;margin-top:12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700;font-size:15.5px;cursor:pointer;font-family:inherit}
+  .demobtn:active{transform:scale(.99)}
   .ocrctl{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin:-4px 0 14px;font-size:14.5px}
   .ocrctl input{width:24px;height:24px;accent-color:var(--accent);flex:none;margin-top:1px}
   .ocrctl small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.5}
@@ -162,6 +164,7 @@
       <div class="small">Imagens e vídeos do aparelho · processamento 100% local no navegador<br>Vídeos: comparamos frames de 10% · 50% · 90% + duração</div>
     </label>
     <input id="fileInput" type="file" accept="image/*,video/*" multiple aria-hidden="true" tabindex="-1">
+    <button id="demoBtn" class="demobtn" type="button">▶ Testar com demonstração (não precisa escolher arquivos)</button>
 
     <div class="controls">
       <div class="ctl">
@@ -247,10 +250,10 @@
     <a href="Dark/mockups-dark.html">Página completa 🌙</a>
   </div>
 
-  <footer>Prévia hospedada do ICE PHOTOS ❄️<br>O app nativo roda 100% no iPhone — fotos e vídeos ficam no aparelho/iCloud do usuário.<br>O laboratório roda só nesta aba; fechar a página apaga a análise.</footer>
+  <footer>Prévia hospedada do ICE PHOTOS ❄️ · Versão 2.1 (revisão profissional)<br>O app nativo roda 100% no iPhone — fotos e vídeos ficam no aparelho/iCloud do usuário.<br>O laboratório roda só nesta aba; fechar a página apaga a análise.</footer>
+  <noscript><p class="empty">⚠️ Ative o JavaScript para usar o laboratório inteligente do ICE PHOTOS.</p></noscript>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 "use strict";
 /* ================= Tema (persistido) ================= */
@@ -317,18 +320,42 @@ async function detectFaces(source, w, h){
     }));
   } catch(e) { return []; }
 }
-async function ocrImage(file){
-  if (!$("ocrToggle").checked || !window.Tesseract) return "";
+let tesseractPromise = null;
+function loadTesseract(){
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (!tesseractPromise){
+    tesseractPromise = new Promise((resolve, reject) => {
+      const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+      sc.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("Tesseract indisponível"));
+      sc.onerror = () => reject(new Error("CDN do OCR falhou"));
+      document.head.appendChild(sc);
+    });
+  }
+  return tesseractPromise;
+}
+/* OCR sobre cópia reduzida (máx. 1600px) — foto de 12MP do iPhone travava a versão cheia. */
+async function ocrImage(imgEl, name){
+  if (!$("ocrToggle").checked) return "";
+  const T = await loadTesseract().catch(() => null);
+  if (!T) return "";
   try {
-    const { data } = await Tesseract.recognize(file, "por", {
+    const scale = Math.min(1, 1600 / Math.max(imgEl.naturalWidth || 1600, 1));
+    const c = document.createElement("canvas");
+    c.width = Math.round((imgEl.naturalWidth || 1600) * scale);
+    c.height = Math.round((imgEl.naturalHeight || 1200) * scale);
+    c.getContext("2d").drawImage(imgEl, 0, 0, c.width, c.height);
+    const blob = await new Promise(res => c.toBlob(res, "image/jpeg", 0.92));
+    if (!blob) return "";
+    const { data } = await T.recognize(blob, "por", {
       logger: m => { if (m.status === "recognizing text" && m.progress < 1)
-        $("status").textContent = `🔤 Lendo texto: ${Math.round(m.progress*100)}% — ${file.name}`; }
+        $("status").textContent = `🔤 Lendo texto: ${Math.round(m.progress*100)}% — ${name}`; }
     });
     return (data.text || "").trim();
   } catch(e) { return ""; }
 }
 async function sha256(file){
-  if (file.size > 300e6 || !crypto?.subtle) return null;
+  if (file.size > 80e6 || !crypto?.subtle) return null;  // vídeos grandes: hash por frames basta
   const buf = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
 }
@@ -344,7 +371,7 @@ async function processFile(file){
       const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
       c.getContext("2d").drawImage(img, 0, 0);
       const faces = await detectFaces(img, img.naturalWidth, img.naturalHeight);
-      const ocrText = await ocrImage(file);
+      const ocrText = await ocrImage(img, file.name);
       return { id, name:file.name, size:file.size, isVideo:false, duration:0, file,
                w:img.naturalWidth, h:img.naturalHeight, date:file.lastModified,
                exactHash, hashes:[hashFromCanvas(c)], thumb:thumbFrom(img, img.naturalWidth, img.naturalHeight, 360),
@@ -352,7 +379,10 @@ async function processFile(file){
     }
     const video = document.createElement("video");
     video.muted = true; video.playsInline = true; video.preload = "auto"; video.src = url;
-    await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
+    await Promise.race([
+      new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("tempo esgotado ao ler o vídeo")), 10000))
+    ]);
     const dur = video.duration || 0, w = video.videoWidth || 0, h = video.videoHeight || 0;
     const hashes = []; let thumb = ""; let faces = [];
     for (const f of [0.05, 0.25, 0.5, 0.75, 0.95]) {
@@ -588,12 +618,14 @@ function clearAll(){
 async function addFiles(fileList){
   const files = [...fileList].filter(f => f.type.startsWith("image/") || f.type.startsWith("video/"));
   if (!files.length){ $("status").textContent = "⚠️ Nenhum arquivo de foto/vídeo nessa seleção."; return; }
+  const failures = [];
   for (let i=0;i<files.length;i++){
     $("status").textContent = `🔍 Analisando ${i+1}/${files.length}: ${files[i].name}…`;
     try { state.items.push(await processFile(files[i])); }
-    catch(e){ console.warn("skip", files[i].name, e); }
+    catch(e){ console.warn("skip", files[i].name, e); failures.push(files[i].name); }
   }
-  $("status").textContent = `✅ ${state.items.length} arquivo(s) analisado(s) — 100% no navegador, nada foi enviado.`;
+  $("status").textContent = `✅ ${state.items.length} arquivo(s) na biblioteca — 100% no navegador, nada foi enviado.` +
+    (failures.length ? ` ⚠️ Não consegui ler: ${failures.join(", ")} (formato do aparelho pode não tocar no navegador).` : "");
   render();
 }
 $("fileInput").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
@@ -612,6 +644,17 @@ $("cmpSeek").addEventListener("input", e => {
   if (!total) return;
   const target = total * (+e.target.value / 1000);
   vs.forEach(v => { try { v.currentTime = target; } catch(err) {} });
+});
+$("demoBtn").addEventListener("click", async () => {
+  $("status").textContent = "🎬 Preparando demonstração…";
+  const names = ["01-onboarding.png", "01-onboarding.png", "04-bottom-sheet.png", "Dark/ice-photos-telas-dark.png"];
+  try {
+    const files = await Promise.all(names.map(async (n, i) => {
+      const r = await fetch(n); const b = await r.blob();
+      return new File([b], "demo-" + (i+1) + "-" + n.split("/").pop(), { type: b.type || "image/png" });
+    }));
+    await addFiles(files);
+  } catch(e){ $("status").textContent = "⚠️ Não consegui carregar a demonstração (verifique sua conexão)."; }
 });
 $("exportBtn").addEventListener("click", exportReport);
 $("clearBtn").addEventListener("click", clearAll);
