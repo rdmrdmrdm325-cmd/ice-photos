@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ICE PHOTOS ❄️</title>
+<meta name="description" content="Atalho responsivo do ICE PHOTOS: curador de fotos e vídeos duplicados com álbuns inteligentes — dark mode, 100% no aparelho.">
+<meta name="theme-color" content="#061830">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ICE PHOTOS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#061830; --bg2:#081a36; --card:rgba(255,255,255,.07); --card2:#1c1c1e;
+    --text:#fff; --sub:#9fd8ff; --muted:#7fb2dd; --accent:#0a84ff; --accent2:#30d158;
+    --danger:#ff453a; --warn:#ff9f0a; --line:rgba(125,211,252,.3); --radius:18px;
+  }
+  [data-theme="light"]{
+    --bg:#f2f7fc; --bg2:#e8f1f9; --card:#ffffff; --card2:#ffffff;
+    --text:#0b1e33; --sub:#0369a1; --muted:#5b7d99; --accent:#0071e3; --accent2:#248a3d;
+    --danger:#d92d20; --warn:#b35c00; --line:#cfe2f2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);min-height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));transition:background .3s,color .3s}
+  .wrap{max-width:680px;margin:0 auto}
+  @media(min-width:1024px){.wrap{max-width:1080px}}
+  header{text-align:center;padding:14px 0 4px;position:relative}
+  header img.appicon{width:104px;height:104px;border-radius:24px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+  @media(min-width:700px){header img.appicon{width:128px;height:128px}}
+  h1{font-size:clamp(30px,8vw,44px);letter-spacing:2px;margin:16px 0 6px}
+  .tag{color:var(--sub);font-size:clamp(14px,4vw,17px);line-height:1.55}
+  #themeBtn{position:absolute;top:6px;right:0;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;cursor:pointer}
+  .install{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:22px 0;font-size:14.5px;line-height:1.55}
+  .install b{color:var(--sub)} .install ol{margin:8px 0 0 18px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+  .btns a,.btns button{flex:1 1 150px;text-align:center;text-decoration:none;font-weight:700;font-size:16px;padding:15px 10px;border-radius:16px;border:none;cursor:pointer;font-family:inherit}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-dark{background:var(--card2);color:var(--text);border:1px solid var(--line)!important}
+  h2{font-size:clamp(21px,5.5vw,28px);margin:30px 0 6px}
+  .hint{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:14px}
+  /* ------- Laboratório inteligente ------- */
+  #dropzone{display:block;border:2px dashed var(--line);border-radius:22px;padding:34px 18px;text-align:center;background:var(--card);cursor:pointer;transition:border-color .2s,background .2s}
+  #dropzone:hover,#dropzone.drag{border-color:var(--accent);background:rgba(10,132,255,.12)}
+  #dropzone .big{font-size:20px;font-weight:700}
+  #dropzone .small{color:var(--muted);font-size:13.5px;margin-top:6px;line-height:1.5}
+  #fileInput{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .controls{display:grid;grid-template-columns:1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:16px 0}
+  @media(min-width:640px){.controls{grid-template-columns:repeat(3,1fr)}}
+  .ctl label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin-bottom:8px}
+  .ctl output{color:var(--text)}
+  .ctl input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+  .ctl select{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:15px;padding:0 10px}
+  #status{font-size:13.5px;color:var(--muted);min-height:20px;margin:4px 2px 0}
+  #stats{display:none;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0 4px}
+  @media(min-width:640px){#stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+  .stat b{font-size:22px;display:block}
+  .stat span{font-size:12px;color:var(--muted)}
+  .stat.save b{color:var(--accent2)}
+  .albumh{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+  .albumh h3{font-size:18px}
+  .albumh .line{flex:1;height:1px;background:var(--line)}
+  #albums{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .album{flex:0 0 168px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;text-align:left;color:var(--text);font-family:inherit}
+  .album.active{outline:2.5px solid var(--accent)}
+  .album .ic{font-size:26px}
+  .album .t{font-weight:700;font-size:15px;margin-top:8px;line-height:1.3}
+  .album .c{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .album .sz{color:var(--accent2);font-weight:700;font-size:12.5px;margin-top:5px}
+  .group{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px}
+  .group h4{font-size:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .badge{font-size:11px;font-weight:700;color:#fff;padding:3px 9px;border-radius:99px}
+  .b-video{background:#bf5af2}.b-photo{background:var(--accent)}.b-keep{background:var(--accent2)}.b-del{background:var(--danger)}
+  .group .meta{color:var(--muted);font-size:13px;margin:6px 0 12px;line-height:1.5}
+  .thumbs{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  .thumbs figure{flex:0 0 132px}
+  .thumbs img{width:132px;height:96px;object-fit:cover;border-radius:12px;display:block;background:#000}
+  .thumbs figcaption{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(min-width:640px){#gallery{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:1024px){#gallery{grid-template-columns:repeat(6,1fr)}}
+  .tile{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:1}
+  .tile img{width:100%;height:100%;object-fit:cover;display:block}
+  .tile .tb{position:absolute;left:6px;bottom:6px;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.65);padding:3px 7px;border-radius:99px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile.dup{outline:2.5px solid var(--danger);outline-offset:-2.5px}
+  .empty{color:var(--muted);font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-align:center;line-height:1.6}
+  figure.shotwrap{margin:0 0 24px}
+  figcaption.cap{color:var(--sub);font-weight:600;font-size:15px;margin:0 2px 10px}
+  img.shot{width:100%;height:auto;border-radius:18px;display:block;box-shadow:0 14px 36px rgba(0,0,0,.35);background:#000}
+  .links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+  .links a{text-decoration:none;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 10px;text-align:center;font-weight:600;font-size:14px}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:16px;line-height:1.6}
+  .toolsbar{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0 4px}
+  @media(min-width:640px){.toolsbar{grid-template-columns:2fr 1fr 1fr auto}}
+  .toolsbar[hidden]{display:none}
+  .toolsbar input[type=search],.toolsbar select{height:46px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;padding:0 13px;width:100%}
+  .toolsbar button{height:46px;border-radius:13px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit;padding:0 14px}
+  .reviewprog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin:12px 0 2px}
+  .reviewprog[hidden]{display:none}
+  .rp-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--sub);margin-bottom:8px}
+  .pbar{height:7px;background:var(--line);border-radius:99px;overflow:hidden}
+  .pbar i{display:block;height:100%;background:var(--accent2);border-radius:99px;transition:width .35s}
+  .b-exact{background:#0a84ff}
+  .group.reviewed{opacity:.55;border-color:var(--accent2)}
+  .reviewbtn{margin:2px 0 12px;background:transparent;border:1.5px solid var(--line);color:var(--text);border-radius:99px;padding:8px 15px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;min-height:42px}
+  .reviewbtn.done{background:var(--accent2);border-color:var(--accent2);color:#fff}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#dropzone:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .ocrctl{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin:-4px 0 14px;font-size:14.5px}
+  .ocrctl input{width:24px;height:24px;accent-color:var(--accent);flex:none;margin-top:1px}
+  .ocrctl small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.5}
+  #comparator{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 18px}
+  #comparator[hidden]{display:none}
+  #comparator h3{font-size:17px;margin-bottom:12px}
+  #compareGrid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:640px){#compareGrid{grid-template-columns:1fr 1fr}}
+  .cmp-pane{min-width:0}
+  .cmp-pane video,.cmp-pane img{width:100%;border-radius:14px;display:block;background:#000;aspect-ratio:4/3;object-fit:contain}
+  .cmp-pane .cap{font-size:12.5px;color:var(--muted);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmp-controls{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .cmp-controls button{min-height:46px;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-weight:700;font-size:14.5px;padding:0 16px;cursor:pointer;font-family:inherit}
+  .cmp-controls input[type=range]{flex:1;min-width:140px;accent-color:var(--accent);height:36px}
+  .comparebtn{margin:2px 0 12px 8px;background:var(--accent);border:1px solid var(--accent);color:#fff;border-radius:99px;padding:8px 15px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;min-height:42px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button id="themeBtn" aria-label="Alternar tema claro/escuro" title="Tema claro/escuro">☀️</button>
+    <img class="appicon" src="icons/icon-512.png" alt="Ícone do ICE PHOTOS — floco de neve">
+    <h1>ICE PHOTOS</h1>
+    <p class="tag">Curador de fotos e <b>vídeos duplicados</b> ❄️<br>100% no aparelho · QR · iCloud automático · álbuns inteligentes</p>
+  </header>
+
+  <div class="install">
+    📱 <b>Instalar o atalho na tela inicial</b>
+    <ol>
+      <li>No Safari, toque em <b>Compartilhar</b> ⬆️</li>
+      <li>Toque em <b>“Adicionar à Tela de Início”</b></li>
+      <li>Confirme em <b>“Adicionar”</b> — o ❄️ ICE PHOTOS aparece como app</li>
+    </ol>
+  </div>
+
+  <nav class="btns" aria-label="Atalhos">
+    <a class="btn-primary" href="#laboratorio">🧪 Laboratório inteligente</a>
+    <a class="btn-dark" href="#telas-dark">🌙 Telas Dark</a>
+    <a class="btn-dark" href="#telas-light">☀️ Telas Light</a>
+  </nav>
+
+  <!-- ============ LABORATÓRIO INTELIGENTE ============ -->
+  <section id="laboratorio" aria-labelledby="labTitle">
+    <h2 id="labTitle">🧪 Laboratório inteligente</h2>
+    <p class="hint">Solte fotos e <b>vídeos</b> aqui: o ICE PHOTOS calcula o “DNA visual” (frames) de cada arquivo <b>nesta aba</b>, agrupa duplicados/vídeos iguais e monta álbuns inteligentes — nada sai do aparelho.</p>
+
+    <label id="dropzone" for="fileInput" tabindex="0" aria-label="Selecionar fotos e vídeos">
+      <div class="big">📥 Toque ou arraste fotos e vídeos</div>
+      <div class="small">Imagens e vídeos do aparelho · processamento 100% local no navegador<br>Vídeos: comparamos frames de 10% · 50% · 90% + duração</div>
+    </label>
+    <input id="fileInput" type="file" accept="image/*,video/*" multiple aria-hidden="true" tabindex="-1">
+
+    <div class="controls">
+      <div class="ctl">
+        <label for="sens">Sensibilidade de duplicata <output id="sensOut">6</output></label>
+        <input id="sens" type="range" min="0" max="20" step="1" value="6" aria-describedby="sensHelp">
+        <span id="sensHelp" class="hint" style="margin:0">menor = mais rigoroso</span>
+      </div>
+      <div class="ctl">
+        <label for="minAlbum">Mínimo por álbum inteligente</label>
+        <select id="minAlbum"><option value="2" selected>2 itens</option><option value="3">3 itens</option><option value="5">5 itens</option></select>
+      </div>
+      <div class="ctl">
+        <label for="longSec">“Vídeo longo” a partir de</label>
+        <select id="longSec"><option value="30">30 segundos</option><option value="60" selected>60 segundos</option><option value="120">2 minutos</option></select>
+      </div>
+    </div>
+    <label class="ocrctl">
+      <input type="checkbox" id="ocrToggle">
+      <span><b>🔤 Ler texto das fotos (OCR)</b>
+      <small>Ative para o laboratório ler recibos, notas e placas dentro das fotos (Tesseract, no navegador, na primeira vez baixa o idioma português). Lento em aparelhos fracos — apagado ao fechar a aba.</small></span>
+    </label>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <div class="toolsbar" id="toolsbar" hidden>
+      <input id="search" type="search" placeholder="🔍 Buscar por nome do arquivo…" aria-label="Buscar na biblioteca analisada">
+      <select id="sortSel" aria-label="Ordenar galeria">
+        <option value="recent">Mais recentes</option>
+        <option value="name">Nome (A–Z)</option>
+        <option value="size">Maior arquivo</option>
+        <option value="duration">Vídeo mais longo</option>
+      </select>
+      <button id="exportBtn" class="btn-primary" type="button">⬇️ Relatório</button>
+      <button id="clearBtn" class="btn-dark" type="button">🗑️ Limpar</button>
+    </div>
+    <div class="reviewprog" id="reviewProgress" hidden>
+      <div class="rp-top"><span>✅ Progresso da revisão</span><span id="rpText">0/0</span></div>
+      <div class="pbar"><i id="rpBar" style="width:0%"></i></div>
+    </div>
+    <div id="stats" aria-label="Resumo da análise">
+      <div class="stat"><b id="stFiles">0</b><span>arquivos</span></div>
+      <div class="stat"><b id="stVideos">0</b><span>vídeos</span></div>
+      <div class="stat"><b id="stGroups">0</b><span>grupos duplicados</span></div>
+      <div class="stat save"><b id="stSave">0 MB</b><span>espaço recuperável</span></div>
+    </div>
+
+    <div class="albumh"><h3>🗂️ Álbuns inteligentes</h3><div class="line"></div></div>
+    <div id="albums"><p class="empty" style="flex:1">Adicione arquivos para o ICE PHOTOS montar os álbuns sozinho.</p></div>
+
+    <div id="comparator" hidden aria-label="Comparador lado a lado">
+      <h3 id="cmpTitle">🎬 Comparador lado a lado</h3>
+      <div id="compareGrid"></div>
+      <div class="cmp-controls">
+        <button id="cmpPlay" type="button">▶️ Tocar juntos</button>
+        <button id="cmpPause" type="button">⏸️ Pausar</button>
+        <input id="cmpSeek" type="range" min="0" max="1000" value="0" aria-label="Posição sincronizada dos vídeos">
+        <button id="cmpClose" type="button">✕ Fechar</button>
+      </div>
+      <p class="hint" style="margin:10px 0 0">Vídeos tocam sincronizados: use o slider para avançar os dois juntos.</p>
+    </div>
+
+    <div class="albumh"><h3>♻️ Duplicados encontrados</h3><div class="line"></div></div>
+    <div id="groups"><p class="empty">Nenhum grupo ainda. Vídeos iguais (mesma cena em frames diferentes) e fotos idênticas aparecem aqui com sugestão de qual manter.</p></div>
+
+    <div class="albumh"><h3>🖼️ Biblioteca analisada</h3><div class="line"></div></div>
+    <div id="gallery"><p class="empty" style="grid-column:1/-1">Suas miniaturas aparecem aqui — borda vermelha = parte de um grupo duplicado. Toque num álbum acima para filtrar.</p></div>
+  </section>
+
+  <!-- ============ TELAS ============ -->
+  <h2 id="telas-dark">🌙 Telas — Modo Dark</h2>
+  <p class="hint">Onboarding, revisão no iPhone, Split View no iPad e sheet de metadados.</p>
+  <figure class="shotwrap"><a href="Dark/ice-photos-telas-dark.png"><img class="shot" src="Dark/ice-photos-telas-dark.png" alt="Telas do ICE PHOTOS em modo escuro" loading="lazy"></a></figure>
+
+  <h2 id="telas-light">☀️ Telas — Modo Light</h2>
+  <p class="hint">As mesmas telas no tema claro.</p>
+  <figure class="shotwrap"><a href="ice-photos-telas.png"><img class="shot" src="ice-photos-telas.png" alt="Telas do ICE PHOTOS em modo claro" loading="lazy"></a></figure>
+
+  <div class="links">
+    <a href="Dark/01-onboarding-dark.png">Onboarding 🌙</a>
+    <a href="Dark/02-revisao-iphone-dark.png">Revisão 🌙</a>
+    <a href="Dark/03-ipad-split-dark.png">iPad 🌙</a>
+    <a href="Dark/04-bottom-sheet-dark.png">Metadados 🌙</a>
+    <a href="mockups.html">Página completa ☀️</a>
+    <a href="Dark/mockups-dark.html">Página completa 🌙</a>
+  </div>
+
+  <footer>Prévia hospedada do ICE PHOTOS ❄️<br>O app nativo roda 100% no iPhone — fotos e vídeos ficam no aparelho/iCloud do usuário.<br>O laboratório roda só nesta aba; fechar a página apaga a análise.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+"use strict";
+/* ================= Tema (persistido) ================= */
+const root = document.documentElement, themeBtn = document.getElementById("themeBtn");
+function applyTheme(t){ root.dataset.theme=t; themeBtn.textContent = t==="dark" ? "☀️" : "🌙"; }
+applyTheme(localStorage.getItem("icephotos-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+themeBtn.addEventListener("click", () => {
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("icephotos-theme", next); applyTheme(next);
+});
+
+/* ================= Estado ================= */
+const state = { items:[], filter:"all", uid:0, lastGroups:[], lastAlbums:[], compareURLs:[] };
+let reviewed = new Set();
+try { reviewed = new Set(JSON.parse(localStorage.getItem("icephotos-reviewed") || "[]")); } catch(e) {}
+const sig = it => `${it.name}|${it.size}|${it.date}`;
+const groupKey = g => g.items.map(sig).sort().join("§");
+const saveReviewed = () => { try { localStorage.setItem("icephotos-reviewed", JSON.stringify([...reviewed])); } catch(e) {} };
+const $ = id => document.getElementById(id);
+const fmtBytes = b => b>=1e9 ? (b/1e9).toFixed(2)+" GB" : b>=1e6 ? (b/1e6).toFixed(1)+" MB" : b>=1e3 ? Math.round(b/1e3)+" KB" : b+" B";
+const fmtDur = s => { s=Math.round(s); const m=Math.floor(s/60); return m>0 ? m+"m"+String(s%60).padStart(2,"0")+"s" : s+"s"; };
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ================= Hash visual (dHash 64 bits) ================= */
+function hashFromCanvas(srcCanvas){
+  const c9 = document.createElement("canvas"); c9.width = 9; c9.height = 8;
+  const g9 = c9.getContext("2d", { willReadFrequently:true });
+  g9.drawImage(srcCanvas, 0, 0, 9, 8);
+  const p9 = g9.getImageData(0,0,9,8).data, gray9 = [];
+  for (let i=0;i<p9.length;i+=4) gray9.push(p9[i]*.299 + p9[i+1]*.587 + p9[i+2]*.114);
+  let d = "";
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) d += gray9[y*9+x] > gray9[y*9+x+1] ? "1" : "0";
+  const c8 = document.createElement("canvas"); c8.width = 8; c8.height = 8;
+  const g8 = c8.getContext("2d", { willReadFrequently:true });
+  g8.drawImage(srcCanvas, 0, 0, 8, 8);
+  const p8 = g8.getImageData(0,0,8,8).data, gray8 = [];
+  for (let i=0;i<p8.length;i+=4) gray8.push(p8[i]*.299 + p8[i+1]*.587 + p8[i+2]*.114);
+  const mean = gray8.reduce((a,b)=>a+b,0)/gray8.length;
+  const a = gray8.map(v => v >= mean ? "1" : "0").join("");
+  return { d, a };
+}
+function thumbFrom(src, w, h, maxW){
+  const scale = Math.min(1, maxW/(w||maxW));
+  const c = document.createElement("canvas"); c.width = Math.max(1,Math.round(w*scale)); c.height = Math.max(1,Math.round(h*scale));
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .72);
+}
+const loadImg = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+function seekTo(video, t){
+  return new Promise(res => {
+    const done = () => { video.removeEventListener("seeked", done); res(); };
+    video.addEventListener("seeked", done); video.currentTime = t; setTimeout(done, 1500);
+  });
+}
+
+async function detectFaces(source, w, h){
+  if (!("FaceDetector" in window) || !w || !h) return [];
+  try {
+    const fd = new FaceDetector({ fastMode:true });
+    const faces = await fd.detect(source);
+    return faces.map(f => ({
+      x: f.boundingBox.x / w, y: f.boundingBox.y / h,
+      w: f.boundingBox.width / w, h: f.boundingBox.height / h
+    }));
+  } catch(e) { return []; }
+}
+async function ocrImage(file){
+  if (!$("ocrToggle").checked || !window.Tesseract) return "";
+  try {
+    const { data } = await Tesseract.recognize(file, "por", {
+      logger: m => { if (m.status === "recognizing text" && m.progress < 1)
+        $("status").textContent = `🔤 Lendo texto: ${Math.round(m.progress*100)}% — ${file.name}`; }
+    });
+    return (data.text || "").trim();
+  } catch(e) { return ""; }
+}
+async function sha256(file){
+  if (file.size > 300e6 || !crypto?.subtle) return null;
+  const buf = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+/* ================= Processa 1 arquivo ================= */
+async function processFile(file){
+  const id = ++state.uid, isVideo = file.type.startsWith("video/");
+  const url = URL.createObjectURL(file);
+  const exactHash = await sha256(file).catch(() => null);
+  try {
+    if (!isVideo) {
+      const img = await loadImg(url);
+      const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext("2d").drawImage(img, 0, 0);
+      const faces = await detectFaces(img, img.naturalWidth, img.naturalHeight);
+      const ocrText = await ocrImage(file);
+      return { id, name:file.name, size:file.size, isVideo:false, duration:0, file,
+               w:img.naturalWidth, h:img.naturalHeight, date:file.lastModified,
+               exactHash, hashes:[hashFromCanvas(c)], thumb:thumbFrom(img, img.naturalWidth, img.naturalHeight, 360),
+               faces, ocrText };
+    }
+    const video = document.createElement("video");
+    video.muted = true; video.playsInline = true; video.preload = "auto"; video.src = url;
+    await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
+    const dur = video.duration || 0, w = video.videoWidth || 0, h = video.videoHeight || 0;
+    const hashes = []; let thumb = ""; let faces = [];
+    for (const f of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+      await seekTo(video, Math.min(Math.max(dur*f, 0), Math.max(dur-0.05, 0)));
+      const c = document.createElement("canvas"); c.width = w || 320; c.height = h || 180;
+      c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+      hashes.push(hashFromCanvas(c));
+      if (f === 0.5) { thumb = thumbFrom(video, w || 320, h || 180, 360); faces = await detectFaces(video, w, h); }
+    }
+    return { id, name:file.name, size:file.size, isVideo:true, duration:dur, w, h, file,
+             date:file.lastModified, exactHash, hashes, thumb, faces, ocrText:"" };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ================= Distância entre itens ================= */
+function hamming(a, b){ let d = 0; for (let i=0;i<a.length;i++) if (a[i] !== b[i]) d++; return d; }
+function frameDistance(ha, hb){
+  if (!ha || !hb) return 99;
+  if (typeof ha === "string") return hamming(ha, hb);
+  return (hamming(ha.d, hb.d) + hamming(ha.a, hb.a)) / 2;
+}
+function distance(a, b){
+  if (!a.hashes.length || !b.hashes.length) return 99;
+  let sum = 0;
+  for (const ha of a.hashes){ let best = 99; for (const hb of b.hashes) best = Math.min(best, frameDistance(ha, hb)); sum += best; }
+  return sum / a.hashes.length;
+}
+function findGroups(sens){
+  const n = state.items.length, seen = new Array(n).fill(false),
+        groups = [], members = new Map();
+
+  // 1) Cópias EXATAS (mesmo SHA-256): confiança máxima, sem sensibilidade.
+  const byExact = new Map();
+  state.items.forEach((it, idx) => {
+    if (!it.exactHash) return;
+    if (!byExact.has(it.exactHash)) byExact.set(it.exactHash, []);
+    byExact.get(it.exactHash).push(idx);
+  });
+  for (const idxs of byExact.values()){
+    if (idxs.length < 2) continue;
+    const items = idxs.map(i => state.items[i]);
+    items.forEach(it => { seen[state.items.indexOf(it)] = true; members.set(it.id, true); });
+    const keep = [...items].sort((x,y) => (y.w*y.h - x.w*x.h) || (y.duration - x.duration) || (y.size - x.size))[0];
+    groups.push({ items, keep, savings: items.filter(it => it !== keep).reduce((s2,it) => s2 + it.size, 0), minD: 0, exact: true });
+  }
+  // 2) Similaridade visual (hash + frames) para o restante.
+  for (let i=0;i<n;i++){
+    if (seen[i]) continue;
+    const group = [i]; seen[i] = true;
+    let grew = true;
+    while (grew){
+      grew = false;
+      for (let j=0;j<n;j++){
+        if (seen[j]) continue;
+        if (group.some(m => distance(state.items[m], state.items[j]) <= sens)){ group.push(j); seen[j] = true; grew = true; }
+      }
+    }
+    if (group.length > 1){
+      const items = group.map(idx => state.items[idx]);
+      const keep = [...items].sort((x,y) => (y.w*y.h - x.w*x.h) || (y.duration - x.duration) || (y.size - x.size))[0];
+      const savings = items.filter(it => it !== keep).reduce((s,it) => s + it.size, 0);
+      let minD = 99;
+      for (let a=0;a<items.length;a++) for (let b=a+1;b<items.length;b++) minD = Math.min(minD, distance(items[a], items[b]));
+      items.forEach(it => members.set(it.id, true));
+      groups.push({ items, keep, savings, minD });
+    }
+  }
+  return { groups, members };
+}
+
+/* ================= Álbuns inteligentes ================= */
+function buildAlbums(groups, sens){
+  const min = +$("minAlbum").value, longSec = +$("longSec").value, items = state.items;
+  const dupIDs = new Set(); groups.forEach(g => g.items.forEach(it => dupIDs.add(it.id)));
+  const maxDate = items.reduce((mx,it) => Math.max(mx, it.date||0), 0);
+  const shotDims = new Set(["1290x2796","1179x2556","1170x2532","1284x2778","1125x2436","828x1792","750x1334"]);
+  const defs = [
+    { key:"dup-videos", icon:"🎬", title:"Vídeos duplicados", pred:it => it.isVideo && dupIDs.has(it.id) },
+    { key:"dup-photos", icon:"📸", title:"Fotos duplicadas", pred:it => !it.isVideo && dupIDs.has(it.id) },
+    { key:"long-videos", icon:"⏱️", title:"Vídeos longos", pred:it => it.isVideo && it.duration >= longSec },
+    { key:"short-videos", icon:"⚡", title:"Clipes curtos", pred:it => it.isVideo && it.duration > 0 && it.duration <= 10 },
+    { key:"hd", icon:"✨", title:"Alta resolução", pred:it => it.w >= 1280 || it.h >= 720 },
+    { key:"docs", icon:"🧾", title:"Documentos e recibos", pred:it => /recibo|nota|doc|boleto|contrato/i.test(it.name) || /total|r\$|nota fiscal|cupom|recibo/i.test(it.ocrText || "") },
+    { key:"people", icon:"👥", title:"Pessoas", pred:it => (it.faces || []).length > 0 },
+    { key:"vertical", icon:"📱", title:"Verticais (retrato)", pred:it => it.h > it.w * 1.3 },
+    { key:"pano", icon:"🌄", title:"Panoramas", pred:it => it.w > 0 && it.h > 0 && it.w / it.h >= 2 },
+    { key:"shots", icon:"🎯", title:"Capturas de tela", pred:it => /screenshot|captura|screen/i.test(it.name) || shotDims.has(it.w+"x"+it.h) },
+    { key:"uhd", icon:"4️⃣", title:"Vídeos 4K", pred:it => it.isVideo && (it.w >= 3840 || it.h >= 2160) },
+    { key:"recent", icon:"🆕", title:"Recentes (7 dias)", pred:it => maxDate > 0 && it.date >= maxDate - 7*24*36e5 },
+    { key:"old", icon:"🗄️", title:"Antigas (+2 anos)", pred:it => maxDate > 0 && it.date <= maxDate - 2*365*24*36e5 },
+    { key:"large", icon:"💾", title:"Arquivos grandes", pred:it => it.size >= 25e6 },
+  ];
+  return defs.map(d => {
+    const list = items.filter(d.pred);
+    return list.length >= min ? { ...d, list, total:list.reduce((s,i)=>s+i.size,0) } : null;
+  }).filter(Boolean);
+}
+
+/* ================= Render ================= */
+function render(){
+  const sens = +$("sens").value;
+  $("sensOut").textContent = sens;
+  const { groups, members } = findGroups(sens);
+  const albums = buildAlbums(groups, sens);
+  state.lastGroups = groups; state.lastAlbums = albums;
+  const totalSave = groups.reduce((s,g) => s + g.savings, 0);
+
+  $("stats").style.display = state.items.length ? "grid" : "none";
+  $("stFiles").textContent = state.items.length;
+  $("stVideos").textContent = state.items.filter(i => i.isVideo).length;
+  $("stGroups").textContent = groups.length;
+  $("stSave").textContent = fmtBytes(totalSave);
+
+  $("albums").innerHTML = albums.length
+    ? albums.map(a => `<button class="album ${state.filter===a.key?"active":""}" data-album="${a.key}" aria-label="Álbum ${esc(a.title)} com ${a.list.length} itens">
+        <div class="ic">${a.icon}</div><div class="t">${esc(a.title)}</div>
+        <div class="c">${a.list.length} itens</div><div class="sz">${fmtBytes(a.total)}</div></button>`).join("")
+    : `<p class="empty" style="flex:1">Nenhum álbum atingiu o mínimo de ${$("minAlbum").value} itens com os arquivos atuais.</p>`;
+  document.querySelectorAll("[data-album]").forEach(el =>
+    el.addEventListener("click", () => { state.filter = state.filter === el.dataset.album ? "all" : el.dataset.album; render(); }));
+
+  $("groups").innerHTML = groups.length
+    ? groups.map((g, gi) => {
+        const conf = g.exact ? 100 : Math.max(50, Math.round(100 - (g.minD/64)*100));
+        const key = groupKey(g), done = reviewed.has(key);
+        const kind = g.items.some(i => i.isVideo) ? `<span class="badge b-video">VÍDEO</span>` : `<span class="badge b-photo">FOTO</span>`;
+        const thumbs = g.items.map(it => `<figure><img src="${it.thumb}" alt="${esc(it.name)}" loading="lazy">
+          <figcaption>${esc(it.name)} · ${fmtBytes(it.size)}${it.isVideo ? " · "+fmtDur(it.duration) : ""}</figcaption></figure>`).join("");
+        return `<article class="group ${done ? "reviewed" : ""}"><h4>${kind} ${g.exact ? '<span class="badge b-exact">CÓPIA EXATA 100%</span>' : ""} ${g.keep.isVideo ? "Vídeos duplicados" : "Fotos duplicadas"}
+          <span class="badge b-keep">MANTER: ${esc(g.keep.name)}</span>
+          <span class="badge b-del">economia ${fmtBytes(g.savings)}</span></h4>
+          <p class="meta">Confiança ${conf}% · frames/duração comparados no aparelho · sugestão: manter “${esc(g.keep.name)}” e revisar os demais.</p>
+          <button type="button" class="reviewbtn ${done ? "done" : ""}" data-review="${encodeURIComponent(key)}">${done ? "✓ Revisado" : "Marcar como revisado"}</button>
+          <button type="button" class="comparebtn" data-compare="${gi}">🎬 Comparar lado a lado</button>
+          <div class="thumbs">${thumbs}</div></article>`;
+      }).join("")
+    : `<p class="empty">Nenhum duplicado neste nível de sensibilidade. Aumente a sensibilidade ou adicione mais arquivos.</p>`;
+
+  const rp = $("reviewProgress");
+  if (groups.length){
+    rp.hidden = false;
+    const doneCount = groups.filter(g => reviewed.has(groupKey(g))).length;
+    $("rpText").textContent = `${doneCount}/${groups.length} revisados`;
+    $("rpBar").style.width = Math.round(doneCount/groups.length*100) + "%";
+  } else rp.hidden = true;
+  $("toolsbar").hidden = !state.items.length;
+  document.querySelectorAll("[data-review]").forEach(btn => btn.addEventListener("click", () => {
+    const key = decodeURIComponent(btn.dataset.review);
+    reviewed.has(key) ? reviewed.delete(key) : reviewed.add(key);
+    saveReviewed(); render();
+  }));
+  document.querySelectorAll("[data-compare]").forEach(btn => btn.addEventListener("click", () => {
+    const g = (state.lastGroups || [])[+btn.dataset.compare];
+    if (g) openComparator(g);
+  }));
+
+  let visible = state.items;
+  if (state.filter !== "all"){
+    const album = albums.find(a => a.key === state.filter);
+    visible = album ? album.list : [];
+  }
+  const query = $("search").value.trim().toLowerCase();
+  if (query) visible = visible.filter(it => it.name.toLowerCase().includes(query));
+  const sortMode = $("sortSel").value;
+  visible = [...visible].sort((x,y) =>
+    sortMode === "name" ? x.name.localeCompare(y.name) :
+    sortMode === "size" ? y.size - x.size :
+    sortMode === "duration" ? y.duration - x.duration : y.date - x.date);
+  $("gallery").innerHTML = visible.length
+    ? visible.map(it => `<div class="tile ${members.has(it.id) ? "dup" : ""}">
+        <img src="${it.thumb}" alt="${esc(it.name)}" loading="lazy">
+        <span class="tb">${it.isVideo ? "🎬 "+fmtDur(it.duration) : "📸"} ${esc(it.name)}${(it.faces||[]).length ? " 👤×"+it.faces.length : ""}${it.ocrText ? " 🔤" : ""}</span></div>`).join("")
+    : `<p class="empty" style="grid-column:1/-1">Nada neste álbum com os filtros atuais.</p>`;
+}
+
+function cmpVideos(){ return [...document.querySelectorAll("#compareGrid video")]; }
+function openComparator(group){
+  state.compareURLs.forEach(u => URL.revokeObjectURL(u));
+  state.compareURLs = [];
+  const pair = [group.keep, ...group.items.filter(i => i !== group.keep)].slice(0, 2);
+  $("cmpTitle").textContent = pair.some(i => i.isVideo) ? "🎬 Comparador de vídeos — sincronizado" : "🖼️ Comparador lado a lado";
+  $("compareGrid").innerHTML = pair.map((it, idx) => {
+    const label = (idx === 0 ? "MANTER: " : "REVISAR: ") + it.name;
+    const cap = `${esc(label)} · ${fmtBytes(it.size)}${it.isVideo ? " · " + fmtDur(it.duration) : ""}${(it.faces||[]).length ? " · 👤×"+it.faces.length : ""}`;
+    if (it.isVideo && it.file){
+      const u = URL.createObjectURL(it.file); state.compareURLs.push(u);
+      return `<div class="cmp-pane"><video src="${u}" muted loop playsinline preload="auto" aria-label="${esc(label)}"></video><div class="cap">${cap}</div></div>`;
+    }
+    return `<div class="cmp-pane"><img src="${it.thumb}" alt="${esc(label)}"><div class="cap">${cap}</div></div>`;
+  }).join("");
+  $("cmpSeek").value = 0;
+  $("comparator").hidden = false;
+  $("comparator").scrollIntoView({ behavior:"smooth", block:"center" });
+}
+function closeComparator(){
+  cmpVideos().forEach(v => { try { v.pause(); } catch(e) {} });
+  state.compareURLs.forEach(u => URL.revokeObjectURL(u));
+  state.compareURLs = [];
+  $("compareGrid").innerHTML = "";
+  $("comparator").hidden = true;
+}
+
+function exportReport(){
+  const groups = state.lastGroups || [];
+  const report = {
+    app: "ICE PHOTOS", geradoEm: new Date().toISOString(),
+    totalArquivos: state.items.length,
+    videos: state.items.filter(i => i.isVideo).length,
+    gruposDuplicados: groups.length,
+    espacoRecuperavelBytes: groups.reduce((s,g) => s + g.savings, 0),
+    grupos: groups.map(g => ({
+      tipo: g.keep.isVideo ? "video" : "foto", copiaExata: !!g.exact,
+      confianca: g.exact ? 100 : Math.max(50, Math.round(100 - (g.minD/64)*100)),
+      manterSugerido: g.keep.name, economiaBytes: g.savings,
+      itens: g.items.map(it => ({ nome: it.name, bytes: it.size, video: it.isVideo, duracao_s: Math.round(it.duration), dimensoes: it.w+"x"+it.h, rostos: (it.faces||[]).length, textoOCR: (it.ocrText || "").slice(0, 300) }))
+    })),
+    albunsInteligentes: (state.lastAlbums || []).map(a => ({ titulo: a.title, regra: a.key, itens: a.list.length, bytes: a.total }))
+  };
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "ice-photos-relatorio.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $("status").textContent = "⬇️ Relatório exportado (ice-photos-relatorio.json).";
+}
+function clearAll(){
+  state.items = []; state.filter = "all"; state.uid = 0;
+  $("search").value = ""; closeComparator();
+  $("status").textContent = "🧹 Biblioteca limpa — pode adicionar novos arquivos.";
+  render();
+}
+
+/* ================= Entrada de arquivos ================= */
+async function addFiles(fileList){
+  const files = [...fileList].filter(f => f.type.startsWith("image/") || f.type.startsWith("video/"));
+  if (!files.length){ $("status").textContent = "⚠️ Nenhum arquivo de foto/vídeo nessa seleção."; return; }
+  for (let i=0;i<files.length;i++){
+    $("status").textContent = `🔍 Analisando ${i+1}/${files.length}: ${files[i].name}…`;
+    try { state.items.push(await processFile(files[i])); }
+    catch(e){ console.warn("skip", files[i].name, e); }
+  }
+  $("status").textContent = `✅ ${state.items.length} arquivo(s) analisado(s) — 100% no navegador, nada foi enviado.`;
+  render();
+}
+$("fileInput").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+const dz = $("dropzone");
+["dragenter","dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
+["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
+dz.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+dz.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileInput").click(); } });
+["sens","minAlbum","longSec","search","sortSel"].forEach(id => $(id).addEventListener("input", render));
+$("cmpPlay").addEventListener("click", () => cmpVideos().forEach(v => v.play().catch(() => {})));
+$("cmpPause").addEventListener("click", () => cmpVideos().forEach(v => { try { v.pause(); } catch(e) {} }));
+$("cmpClose").addEventListener("click", closeComparator);
+$("cmpSeek").addEventListener("input", e => {
+  const vs = cmpVideos(); if (!vs.length) return;
+  const total = Math.min(...vs.map(v => Number.isFinite(v.duration) ? v.duration : 0));
+  if (!total) return;
+  const target = total * (+e.target.value / 1000);
+  vs.forEach(v => { try { v.currentTime = target; } catch(err) {} });
+});
+$("exportBtn").addEventListener("click", exportReport);
+$("clearBtn").addEventListener("click", clearAll);
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>

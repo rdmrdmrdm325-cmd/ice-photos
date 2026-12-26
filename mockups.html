@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ICE PHOTOS — Mockups de UI</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif; }
+  body { background:#1c1c1e; padding:48px 40px 56px; width:1560px; }
+  h1.page { color:#fff; font-size:30px; margin-bottom:6px; }
+  p.sub { color:#a1a1a6; font-size:15px; margin-bottom:36px; }
+  .row { display:flex; gap:44px; align-items:flex-start; margin-bottom:48px; }
+  .col { display:flex; flex-direction:column; align-items:center; }
+  .caption { color:#d1d1d6; font-size:15px; margin-top:18px; font-weight:600; }
+  .caption span { color:#8e8e93; font-weight:400; }
+
+  /* ---------- Device frames ---------- */
+  .phone { width:380px; height:800px; background:#f2f2f7; border:11px solid #000; border-radius:56px; overflow:hidden; position:relative; box-shadow:0 24px 60px rgba(0,0,0,.55); flex:none; }
+  .ipad { width:980px; height:700px; background:#f2f2f7; border:11px solid #000; border-radius:28px; overflow:hidden; position:relative; box-shadow:0 24px 60px rgba(0,0,0,.55); flex:none; }
+  .island { position:absolute; top:12px; left:50%; transform:translateX(-50%); width:112px; height:30px; background:#000; border-radius:20px; z-index:30; }
+  .statusbar { height:52px; display:flex; justify-content:space-between; align-items:flex-end; padding:0 26px 6px; font-size:15px; font-weight:600; color:#111; position:relative; z-index:20; }
+  .statusbar .icons { font-size:12px; letter-spacing:2px; }
+  .homebar { position:absolute; bottom:7px; left:50%; transform:translateX(-50%); width:128px; height:5px; border-radius:3px; background:#111; opacity:.85; z-index:40; }
+
+  /* ---------- Generic iOS bits ---------- */
+  .navtitle { text-align:center; font-size:17px; font-weight:600; padding:2px 0 8px; }
+  .segmented { display:flex; background:#e3e3e8; border-radius:10px; padding:2px; margin:10px 12px 0; }
+  .segmented div { flex:1; min-width:0; text-align:center; font-size:11px; padding:5px 1px; border-radius:8px; color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .segmented div.sel { background:#fff; font-weight:600; box-shadow:0 1px 4px rgba(0,0,0,.18); }
+  .progresswrap { margin:12px 16px 4px; }
+  .progresswrap .lbl { display:flex; justify-content:space-between; font-size:12px; color:#6c6c70; margin-bottom:5px; }
+  .pbar { height:5px; background:#e5e5ea; border-radius:3px; overflow:hidden; }
+  .pbar i { display:block; height:100%; background:#34c759; border-radius:3px; }
+  .controls { display:flex; align-items:center; gap:10px; margin:10px 12px 2px; background:rgba(255,255,255,.75); padding:7px 10px; border-radius:12px; }
+  .miniseg { display:flex; background:#e3e3e8; border-radius:8px; padding:2px; }
+  .miniseg div { font-size:12px; padding:3px 12px; border-radius:6px; }
+  .miniseg div.sel { background:#fff; font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+  .stepper { display:flex; align-items:center; gap:2px; background:#fff; border-radius:20px; box-shadow:0 1px 3px rgba(0,0,0,.15); padding:2px 4px; font-size:15px; }
+  .stepper b { width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-weight:400; }
+
+  /* ---------- Photo placeholders (gradients) ---------- */
+  .ph { position:relative; overflow:hidden; }
+  .ph i { position:absolute; inset:0; }
+  .ph-sunset i { background:radial-gradient(circle at 68% 62%, #ffd76e 0 34px, transparent 35px), linear-gradient(180deg,#7b5cff 0%,#ff7e5f 62%,#feb47b 100%); }
+  .ph-beach  i { background:radial-gradient(circle at 24% 26%, #fff7ae 0 20px, transparent 21px), linear-gradient(180deg,#4fc3f7 0 52%,#ffe0a3 52% 100%); }
+  .ph-food   i { background:radial-gradient(circle at 50% 55%, #ff9a5a 0 34%, #c94f2e 55%, #7c2d12 100%); }
+  .ph-mountain i { background:linear-gradient(180deg,#a8d8ff 0 55%, #5d7d5a 55% 100%); }
+  .ph-mountain i:after { content:""; position:absolute; left:12%; bottom:34%; border-left:44px solid transparent; border-right:44px solid transparent; border-bottom:64px solid #4a6741; }
+  .ph-doc i { background:repeating-linear-gradient(180deg,#fff 0 13px,#d9d9de 13px 15px,#fff 15px 29px); }
+  .ph-doc i:before { content:"TOTAL  R$ 128,50"; position:absolute; left:10px; top:14px; font-size:11px; font-weight:700; color:#333; font-style:normal; }
+  .ph-blur i { background:linear-gradient(135deg,#9db4c8,#5f7d95 60%,#37506b); filter:blur(5px); transform:scale(1.15); }
+  .ph-city i { background:linear-gradient(180deg,#ffd9a0,#ff8c69 70%); }
+  .ph-city i:after { content:""; position:absolute; bottom:0; left:8%; width:60%; height:55%; background:repeating-linear-gradient(90deg,#8c5a44 0 16px,#75482f 16px 20px); }
+
+  .pairbadges { position:absolute; left:6px; bottom:6px; font-size:9.5px; font-weight:700; color:#fff; padding:2px 7px; border-radius:20px; z-index:3; }
+  .bg-green { background:#28a745; } .bg-red { background:#e03131; } .bg-orange { background:#f08c00; }
+
+  /* ---------- Suggestion cards ---------- */
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:12px; }
+  .card { background:#fff; border-radius:16px; padding:8px; box-shadow:0 1px 4px rgba(0,0,0,.06); min-width:0; overflow:hidden; }
+  .pair { display:flex; gap:6px; }
+  .pair .ph { flex:1; min-width:0; height:88px; border-radius:10px; }
+  .card .ttl { display:flex; align-items:center; gap:5px; margin-top:8px; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; min-width:0; }
+  .card .ttl .conf { flex:none; }
+  .card .ttl .sp { flex:1; }
+  .conf { font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:20px; }
+  .conf.g { background:#d9f5e3; color:#1e7e46; } .conf.o { background:#ffefd6; color:#b35c00; } .conf.r { background:#ffe1e1; color:#c22525; }
+  .card .save { font-size:11px; color:#8e8e93; margin-top:3px; }
+  .card.selected { outline:2.5px solid #007aff; }
+
+  /* ---------- Bottom action bar ---------- */
+  .actionbar { position:absolute; left:0; right:0; bottom:0; background:rgba(250,250,252,.92); backdrop-filter:blur(8px); padding:12px 14px 26px; display:flex; gap:10px; border-top:.5px solid #d1d1d6; z-index:25; }
+  .btn { flex:1; text-align:center; font-size:15px; font-weight:600; padding:11px 0; border-radius:12px; }
+  .btn.bordered { border:1.5px solid #c6c6cc; color:#007aff; background:transparent; }
+  .btn.primary { background:#007aff; color:#fff; }
+  .btn.gray { color:#3a3a3c; border-color:#c6c6cc; }
+
+  /* ---------- Onboarding ---------- */
+  .onb { padding:34px 30px 0; text-align:center; }
+  .onb .apptitle { font-size:31px; font-weight:800; margin-top:16px; }
+  .onb .appsub { font-size:15.5px; color:#6c6c70; line-height:1.45; margin-top:10px; padding:0 8px; }
+  .ringwrap { width:184px; height:184px; margin:38px auto 6px; position:relative; }
+  .ringwrap .pct { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ringwrap .pct b { font-size:26px; }
+  .ringwrap .pct span { font-size:11px; color:#8e8e93; margin-top:2px; max-width:130px; }
+  .ringwrap .pct em { font-size:11px; color:#8e8e93; font-style:normal; margin-top:2px; }
+  .bigbtn { background:#007aff; color:#fff; font-size:17px; font-weight:600; border-radius:14px; padding:15px 0; margin:30px 6px 0; opacity:.55; }
+  .cancelbtn { color:#ff3b30; font-size:15px; margin-top:18px; font-weight:500; }
+  .privacy { position:absolute; bottom:44px; left:26px; right:26px; text-align:center; font-size:12.5px; color:#8e8e93; }
+
+  /* ---------- iPad split ---------- */
+  .split { display:flex; height:100%; }
+  .side { width:400px; border-right:.5px solid #d1d1d6; background:#f2f2f7; display:flex; flex-direction:column; }
+  .detail { flex:1; background:#fff; padding:26px 30px; overflow:hidden; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; padding:10px 12px; }
+  .grid3 .card { padding:6px; border-radius:12px; }
+  .grid3 .pair .ph { height:52px; border-radius:7px; }
+  .grid3 .ttl { font-size:10.5px; margin-top:6px; }
+  .grid3 .pairbadges { font-size:8px; left:3px; bottom:3px; padding:1px 4px; }
+  .grid3 .save { font-size:9.5px; }
+  .dettile { font-size:23px; font-weight:700; margin-top:18px; }
+  .detreason { color:#6c6c70; font-size:14.5px; margin-top:6px; line-height:1.45; }
+  .detrow { display:flex; justify-content:space-between; font-size:14px; padding:11px 2px; border-bottom:.5px solid #e5e5ea; }
+  .detrow span:first-child { color:#111; } .detrow span:last-child { color:#6c6c70; }
+  .detpair .ph { height:230px; border-radius:14px; flex:1; }
+  .detpair { display:flex; gap:14px; }
+  .detpair .cap { text-align:center; margin-top:8px; }
+  .detpair .cap b { font-size:11px; font-weight:700; color:#fff; padding:3px 10px; border-radius:20px; }
+
+  /* ---------- Sheet ---------- */
+  .dim { position:absolute; inset:0; background:rgba(0,0,0,.35); z-index:10; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; height:77%; background:#f2f2f7; border-radius:26px 26px 0 0; z-index:15; padding:10px 20px 0; }
+  .grab { width:38px; height:5px; border-radius:3px; background:#c6c6cc; margin:2px auto 10px; }
+  .sheetbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .sheetbar .t { font-size:16px; font-weight:600; }
+  .sheetbar .l { color:#007aff; font-size:16px; } .sheetbar .r { color:#007aff; font-size:16px; font-weight:600; }
+  .sheetimg { height:116px; border-radius:14px; margin-bottom:12px; }
+  .formsec { background:#fff; border-radius:12px; padding:2px 14px; margin-bottom:10px; }
+  .frow { display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:8px 0; border-bottom:.5px solid #e5e5ea; }
+  .frow:last-child { border-bottom:none; }
+  .frow .v { color:#6c6c70; }
+  .seclbl { font-size:12px; color:#6c6c70; text-transform:uppercase; margin:2px 4px 6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; padding:8px 0; }
+  .chip { font-size:12.5px; font-weight:500; background:rgba(0,122,255,.14); color:#0066d6; padding:5px 12px; border-radius:99px; }
+  .field { background:#fff; border-radius:12px; padding:12px 14px; font-size:15px; margin-bottom:4px; }
+  .field span { color:#8e8e93; }
+</style>
+</head>
+<body>
+<h1 class="page">ICE PHOTOS — Mockups de Interface</h1>
+<p class="sub">Telas geradas a partir do codebase SwiftUI (iOS 17+) · compacto × regular · gestos e densidade adaptáveis</p>
+
+<!-- ================= LINHA 1 ================= -->
+<div class="row">
+
+  <!-- 01 ONBOARDING -->
+  <div class="col">
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="icons">▰▰▰ ◉ ▭</span></div>
+      <div class="onb">
+        <svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#007aff" stroke-width="3"/><g stroke="#007aff" stroke-width="3" stroke-linecap="round"><path d="M36 8v16M60 22L46 30M63 50L49 44M36 64V48M12 50l14-6M9 22l14 8"/></g><circle cx="36" cy="36" r="5" fill="#007aff"/></svg>
+        <div class="apptitle">ICE PHOTOS</div>
+        <div class="appsub">Duplicatas, borradas e documentos organizados — 100% no seu iPhone, sem enviar nada para a nuvem.</div>
+        <div class="ringwrap">
+          <svg width="184" height="184" viewBox="0 0 184 184">
+            <circle cx="92" cy="92" r="80" fill="none" stroke="#e5e5ea" stroke-width="11"/>
+            <circle cx="92" cy="92" r="80" fill="none" stroke="#007aff" stroke-width="11" stroke-linecap="round" stroke-dasharray="502.6" stroke-dashoffset="291.5" transform="rotate(-90 92 92)"/>
+          </svg>
+          <div class="pct"><b>42%</b><span>Analisando fotos (OCR + hashes)</span><em>≈ 84s restantes</em></div>
+        </div>
+        <div class="bigbtn">Analisando…</div>
+        <div class="cancelbtn">Cancelar análise</div>
+      </div>
+      <div class="privacy">🔒 100% no dispositivo · Zero telemetria</div>
+      <div class="homebar"></div>
+    </div>
+    <div class="caption">01 · Onboarding <span>— anel de progresso cancelável + ETA</span></div>
+  </div>
+
+  <!-- 02 REVISÃO COMPACTO -->
+  <div class="col">
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="icons">▰▰▰ ◉ ▭</span></div>
+      <div class="navtitle">Revisar</div>
+      <div class="segmented">
+        <div class="sel">Duplicatas</div><div>Sequências</div><div>Documentos</div><div>Borradas</div><div>Viagens</div>
+      </div>
+      <div class="progresswrap">
+        <div class="lbl"><span>Limpeza de 12% da biblioteca</span><span>18 pendentes</span></div>
+        <div class="pbar"><i style="width:12%"></i></div>
+      </div>
+      <div class="controls">
+        <div class="miniseg"><div class="sel">2</div><div>3</div></div>
+        <div class="stepper"><b>−</b><b>+</b></div>
+        <div style="flex:1"></div>
+        <div class="miniseg"><div class="sel">Rápido</div><div>Detalhado</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card selected">
+          <div class="pair">
+            <div class="ph ph-sunset"><i></i><span class="pairbadges bg-green">Manter</span></div>
+            <div class="ph ph-sunset"><i></i><span class="pairbadges bg-red">Excluir</span></div>
+          </div>
+          <div class="ttl">▣ Duplicata exata <span class="sp"></span><span class="conf g">98%</span></div>
+          <div class="save">Economiza 3,8 MB</div>
+        </div>
+        <div class="card">
+          <div class="pair">
+            <div class="ph ph-doc"><i></i><span class="pairbadges bg-green">Manter</span></div>
+            <div class="ph ph-doc"><i></i><span class="pairbadges bg-red">Excluir</span></div>
+          </div>
+          <div class="ttl">▤ Doc. duplicado <span class="sp"></span><span class="conf g">97%</span></div>
+          <div class="save">Economiza 1,2 MB</div>
+        </div>
+        <div class="card">
+          <div class="pair">
+            <div class="ph ph-beach"><i></i><span class="pairbadges bg-green">Manter</span></div>
+            <div class="ph ph-beach"><i></i><span class="pairbadges bg-red">Excluir</span></div>
+          </div>
+          <div class="ttl">◎ Melhor do burst <span class="sp"></span><span class="conf o">90%</span></div>
+          <div class="save">Economiza 12,4 MB</div>
+        </div>
+        <div class="card">
+          <div class="pair">
+            <div class="ph ph-blur"><i></i><span class="pairbadges bg-orange">Grupo</span></div>
+            <div class="ph ph-mountain"><i></i><span class="pairbadges bg-red">Excluir</span></div>
+          </div>
+          <div class="ttl">☁ Borrada <span class="sp"></span><span class="conf r">70%</span></div>
+          <div class="save">Economiza 2,1 MB</div>
+        </div>
+      </div>
+      <div style="text-align:center; color:#8e8e93; font-size:12.5px; margin-top:2px;">← deslize p/ rejeitar · deslize p/ aceitar → · pinch = colunas</div>
+      <div class="actionbar">
+        <div class="btn bordered gray">✕ Rejeitar</div>
+        <div class="btn bordered">ⓘ Detalhes</div>
+        <div class="btn primary">✓ Aceitar</div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+    <div class="caption">02 · Revisão (iPhone) <span>— grade adaptativa, swipe e ações fixas</span></div>
+  </div>
+
+  <!-- 04 SHEET -->
+  <div class="col">
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="icons">▰▰▰ ◉ ▭</span></div>
+      <div class="navtitle">Revisar</div>
+      <div class="segmented"><div class="sel">Duplicatas</div><div>Sequências</div><div>Documentos</div><div>Borradas</div><div>Viagens</div></div>
+      <div class="grid2" style="opacity:.55">
+        <div class="card"><div class="pair"><div class="ph ph-food"><i></i></div><div class="ph ph-food"><i></i></div></div><div class="ttl">Duplicata exata <span class="sp"></span><span class="conf g">96%</span></div><div class="save">Economiza 4,1 MB</div></div>
+        <div class="card"><div class="pair"><div class="ph ph-city"><i></i></div><div class="ph ph-city"><i></i></div></div><div class="ttl">Fotos parecidas <span class="sp"></span><span class="conf o">88%</span></div><div class="save">Economiza 2,7 MB</div></div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sheetbar"><span class="l">Fechar</span><span class="t">Metadados</span><span class="r">Salvar</span></div>
+        <div class="ph ph-food sheetimg"><i></i></div>
+        <div class="field">Recibo do restaurante <span>· título editável</span></div>
+        <div class="seclbl">Arquivo</div>
+        <div class="formsec">
+          <div class="frow"><span>📷 Dimensões</span><span class="v">4032 × 3024</span></div>
+          <div class="frow"><span>💾 Tamanho</span><span class="v">3,8 MB</span></div>
+          <div class="frow"><span>👁 Nitidez</span><span class="v">0,92</span></div>
+        </div>
+        <div class="seclbl">Captura</div>
+        <div class="formsec">
+          <div class="frow"><span>📅 Data</span><span class="v">12 de mai. de 2026, 20:14</span></div>
+          <div class="frow"><span>📍 GPS</span><span class="v">−23,55052, −46,63331</span></div>
+        </div>
+        <div class="seclbl">Tags semânticas</div>
+        <div class="formsec"><div class="chips"><span class="chip">recibo</span><span class="chip">Jantar em Cantina Bella</span><span class="chip">R$ 128,50</span><span class="chip">+ nova tag</span></div></div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+    <div class="caption">04 · Bottom sheet <span>— metadados editáveis sobre a grade</span></div>
+  </div>
+</div>
+
+<!-- ================= LINHA 2: iPAD ================= -->
+<div class="row">
+  <div class="col">
+    <div class="ipad">
+      <div class="split">
+        <div class="side">
+          <div class="statusbar" style="padding:0 20px 4px;"><span>9:41</span><span class="icons">▰▰▰ ◉ ▭</span></div>
+          <div class="navtitle">Revisar</div>
+          <div class="segmented"><div class="sel">Duplicatas</div><div>Sequências</div><div>Documentos</div><div>Borradas</div><div>Viagens</div></div>
+          <div class="progresswrap">
+            <div class="lbl"><span>Limpeza de 12% da biblioteca</span><span>18 pendentes</span></div>
+            <div class="pbar"><i style="width:12%"></i></div>
+          </div>
+          <div class="controls">
+            <div class="miniseg"><div>2</div><div>3</div><div class="sel">4</div></div>
+            <div class="stepper"><b>−</b><b>+</b></div>
+            <div style="flex:1"></div>
+            <div class="miniseg"><div class="sel">Rápido</div><div>Detalhado</div></div>
+          </div>
+          <div class="grid3">
+            <div class="card selected"><div class="pair"><div class="ph ph-sunset"><i></i><span class="pairbadges bg-green">Manter</span></div><div class="ph ph-sunset"><i></i><span class="pairbadges bg-red">Excluir</span></div></div><div class="ttl">Duplicata exata<span class="sp"></span><span class="conf g">98%</span></div><div class="save">3,8 MB</div></div>
+            <div class="card"><div class="pair"><div class="ph ph-doc"><i></i><span class="pairbadges bg-green">Manter</span></div><div class="ph ph-doc"><i></i><span class="pairbadges bg-red">Excluir</span></div></div><div class="ttl">Documento<span class="sp"></span><span class="conf g">97%</span></div><div class="save">1,2 MB</div></div>
+            <div class="card"><div class="pair"><div class="ph ph-beach"><i></i><span class="pairbadges bg-green">Manter</span></div><div class="ph ph-beach"><i></i><span class="pairbadges bg-red">Excluir</span></div></div><div class="ttl">Sequência<span class="sp"></span><span class="conf o">90%</span></div><div class="save">12,4 MB</div></div>
+            <div class="card"><div class="pair"><div class="ph ph-blur"><i></i><span class="pairbadges bg-orange">Grupo</span></div><div class="ph ph-mountain"><i></i><span class="pairbadges bg-red">Excluir</span></div></div><div class="ttl">Borrada<span class="sp"></span><span class="conf r">70%</span></div><div class="save">2,1 MB</div></div>
+            <div class="card"><div class="pair"><div class="ph ph-food"><i></i><span class="pairbadges bg-green">Manter</span></div><div class="ph ph-food"><i></i><span class="pairbadges bg-red">Excluir</span></div></div><div class="ttl">Duplicata<span class="sp"></span><span class="conf g">96%</span></div><div class="save">4,1 MB</div></div>
+            <div class="card"><div class="pair"><div class="ph ph-city"><i></i><span class="pairbadges bg-green">Manter</span></div><div class="ph ph-city"><i></i><span class="pairbadges bg-red">Excluir</span></div></div><div class="ttl">Parecidas<span class="sp"></span><span class="conf o">88%</span></div><div class="save">2,7 MB</div></div>
+          </div>
+          <div style="text-align:center; color:#8e8e93; font-size:12px; margin-top:auto; padding-bottom:16px;">passe o mouse/trackpad p/ prévia · pinch = colunas</div>
+        </div>
+        <div class="detail">
+          <div class="detpair">
+            <div style="flex:1"><div class="ph ph-sunset"><i></i></div><div class="cap"><b class="bg-green">MANTER</b></div></div>
+            <div style="flex:1"><div class="ph ph-sunset"><i></i></div><div class="cap"><b class="bg-red">EXCLUIR</b></div></div>
+          </div>
+          <div class="dettile">Duplicata exata · <span style="color:#28a745">98%</span></div>
+          <div class="detreason">Similaridade visual de 98% entre as fotos. A segunda pode ser movida para Apagados — você pode recuperá-la por 30 dias no app Fotos.</div>
+          <div style="margin-top:14px">
+            <div class="detrow"><span>📅 Data</span><span>12 de mai. de 2026, 18:02</span></div>
+            <div class="detrow"><span>📍 GPS</span><span>−23,55052, −46,63331</span></div>
+            <div class="detrow"><span>💾 Tamanho</span><span>3,8 MB · 4032 × 3024</span></div>
+            <div class="detrow"><span>🏷 Tags</span><span>pôr do sol, viagem</span></div>
+          </div>
+          <div style="display:flex; gap:12px; margin-top:22px;">
+            <div class="btn bordered gray">✕ Manter ambas</div>
+            <div class="btn bordered">ⓘ Metadados</div>
+            <div class="btn primary">✓ Aceitar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">03 · iPad / Regular <span>— Split View: sugestões à esquerda, detalhe à direita</span></div>
+  </div>
+</div>
+</body>
+</html>
