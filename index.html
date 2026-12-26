@@ -110,6 +110,7 @@
   .reviewbtn{margin:2px 0 12px;background:transparent;border:1.5px solid var(--line);color:var(--text);border-radius:99px;padding:8px 15px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;min-height:42px}
   .reviewbtn.done{background:var(--accent2);border-color:var(--accent2);color:#fff}
   button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#dropzone:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .pickbtn{margin-top:16px;min-height:54px;padding:0 26px;border-radius:16px;border:none;background:var(--accent);color:#fff;font-weight:800;font-size:17px;cursor:pointer;font-family:inherit;pointer-events:none}
   .demobtn{width:100%;min-height:52px;margin-top:12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700;font-size:15.5px;cursor:pointer;font-family:inherit}
   .demobtn:active{transform:scale(.99)}
   .ocrctl{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin:-4px 0 14px;font-size:14.5px}
@@ -159,11 +160,13 @@
     <h2 id="labTitle">🧪 Laboratório inteligente</h2>
     <p class="hint">Solte fotos e <b>vídeos</b> aqui: o ICE PHOTOS calcula o “DNA visual” (frames) de cada arquivo <b>nesta aba</b>, agrupa duplicados/vídeos iguais e monta álbuns inteligentes — nada sai do aparelho.</p>
 
-    <label id="dropzone" for="fileInput" tabindex="0" aria-label="Selecionar fotos e vídeos">
-      <div class="big">📥 Toque ou arraste fotos e vídeos</div>
-      <div class="small">Imagens e vídeos do aparelho · processamento 100% local no navegador<br>Vídeos: comparamos 5 frames (5% → 95%) + duração</div>
-    </label>
-    <input id="fileInput" type="file" accept="image/*,video/*" multiple aria-hidden="true" tabindex="-1">
+    <p class="hint">🤖 <b>Automático:</b> você só escolhe os arquivos <b>uma vez</b> — daí em diante análise, duplicados, álbuns e relatório são automáticos. <span style="opacity:.85">(Por segurança, o atalho web não abre sua Fototeca sozinho: quem faz isso é o app nativo ICE PHOTOS instalado, com a sua permissão.)</span></p>
+    <div id="dropzone" role="button" tabindex="0" aria-label="Escolher fotos e vídeos da Fototeca">
+      <div class="big">📥 Toque para escolher fotos e vídeos</div>
+      <div class="small">Abre a sua Fototeca do iPhone · dá para selecionar vários de uma vez<br>Vídeos: comparamos frames + duração · tudo processado no aparelho</div>
+      <button id="pickBtn" class="pickbtn" type="button">📸 Escolher da Fototeca</button>
+    </div>
+    <input id="fileInput" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4,.m4v" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Arquivos de fotos e vídeos">
     <button id="demoBtn" class="demobtn" type="button">▶ Testar com demonstração (não precisa escolher arquivos)</button>
 
     <div class="controls">
@@ -250,7 +253,7 @@
     <a href="Dark/mockups-dark.html">Página completa 🌙</a>
   </div>
 
-  <footer>Prévia hospedada do ICE PHOTOS ❄️ · Versão 2.1 (revisão profissional)<br>O app nativo roda 100% no iPhone — fotos e vídeos ficam no aparelho/iCloud do usuário.<br>O laboratório roda só nesta aba; fechar a página apaga a análise.</footer>
+  <footer>Prévia hospedada do ICE PHOTOS ❄️ · Versão 2.2 (revisão profissional)<br>O app nativo roda 100% no iPhone — fotos e vídeos ficam no aparelho/iCloud do usuário.<br>O laboratório roda só nesta aba; fechar a página apaga a análise.</footer>
   <noscript><p class="empty">⚠️ Ative o JavaScript para usar o laboratório inteligente do ICE PHOTOS.</p></noscript>
 </div>
 
@@ -259,7 +262,7 @@
 /* ================= Tema (persistido) ================= */
 const root = document.documentElement, themeBtn = document.getElementById("themeBtn");
 function applyTheme(t){ root.dataset.theme=t; themeBtn.textContent = t==="dark" ? "☀️" : "🌙"; }
-applyTheme(localStorage.getItem("icephotos-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+applyTheme(localStorage.getItem("icephotos-theme") || "dark");  // padrão Dark escolhido
 themeBtn.addEventListener("click", () => {
   const next = root.dataset.theme === "dark" ? "light" : "dark";
   localStorage.setItem("icephotos-theme", next); applyTheme(next);
@@ -368,29 +371,28 @@ async function processFile(file){
   try {
     if (!isVideo) {
       const img = await loadImg(url);
-      const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
-      c.getContext("2d").drawImage(img, 0, 0);
       const faces = await detectFaces(img, img.naturalWidth, img.naturalHeight);
       const ocrText = await ocrImage(img, file.name);
       return { id, name:file.name, size:file.size, isVideo:false, duration:0, file,
                w:img.naturalWidth, h:img.naturalHeight, date:file.lastModified,
-               exactHash, hashes:[hashFromCanvas(c)], thumb:thumbFrom(img, img.naturalWidth, img.naturalHeight, 360),
+               exactHash, hashes:[hashFromCanvas(img)], thumb:thumbFrom(img, img.naturalWidth, img.naturalHeight, 360),
                faces, ocrText };
     }
     const video = document.createElement("video");
     video.muted = true; video.playsInline = true; video.preload = "auto"; video.src = url;
     await Promise.race([
       new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; }),
-      new Promise((_, rej) => setTimeout(() => rej(new Error("tempo esgotado ao ler o vídeo")), 10000))
+      new Promise((_, rej) => setTimeout(() => rej(new Error("tempo esgotado ao ler o vídeo")), file.size > 150e6 ? 25000 : 10000))
     ]);
     const dur = video.duration || 0, w = video.videoWidth || 0, h = video.videoHeight || 0;
     const hashes = []; let thumb = ""; let faces = [];
-    for (const f of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+    const fractions = file.size > 150e6 ? [0.2] : file.size > 50e6 ? [0.1, 0.5, 0.9] : [0.05, 0.25, 0.5, 0.75, 0.95];
+    for (const f of fractions) {
       await seekTo(video, Math.min(Math.max(dur*f, 0), Math.max(dur-0.05, 0)));
       const c = document.createElement("canvas"); c.width = w || 320; c.height = h || 180;
       c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
       hashes.push(hashFromCanvas(c));
-      if (f === 0.5) { thumb = thumbFrom(video, w || 320, h || 180, 360); faces = await detectFaces(video, w, h); }
+      if (f === 0.5 || fractions.length === 1) { thumb = thumbFrom(video, w || 320, h || 180, 360); faces = await detectFaces(video, w, h); }
     }
     return { id, name:file.name, size:file.size, isVideo:true, duration:dur, w, h, file,
              date:file.lastModified, exactHash, hashes, thumb, faces, ocrText:"" };
@@ -633,6 +635,7 @@ const dz = $("dropzone");
 ["dragenter","dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
 ["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
 dz.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+dz.addEventListener("click", () => $("fileInput").click());  // toque direto no botão/div (confiável no iOS)
 dz.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileInput").click(); } });
 ["sens","minAlbum","longSec","search","sortSel"].forEach(id => $(id).addEventListener("input", render));
 $("cmpPlay").addEventListener("click", () => cmpVideos().forEach(v => v.play().catch(() => {})));
