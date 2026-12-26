@@ -34,7 +34,9 @@
   @media(min-width:700px){header img.appicon{width:128px;height:128px}}
   h1{font-size:clamp(30px,8vw,44px);letter-spacing:2px;margin:16px 0 6px}
   .tag{color:var(--sub);font-size:clamp(14px,4vw,17px);line-height:1.55}
-  #themeBtn{position:absolute;top:6px;right:0;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;cursor:pointer}
+  .themeseg{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:16px}
+  .themeseg button{border:none;background:transparent;color:var(--muted);font-weight:800;font-size:13.5px;letter-spacing:.6px;padding:11px 20px;border-radius:99px;cursor:pointer;font-family:inherit;min-height:46px}
+  .themeseg button.active{background:var(--accent);color:#fff}
   .install{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:22px 0;font-size:14.5px;line-height:1.55}
   .install b{color:var(--sub)} .install ol{margin:8px 0 0 18px}
   .btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
@@ -143,7 +145,10 @@
 <body>
 <div class="wrap">
   <header>
-    <button id="themeBtn" aria-label="Alternar tema claro/escuro" title="Tema claro/escuro">☀️</button>
+    <div class="themeseg" role="group" aria-label="Escolher tema preto ou branco">
+      <button id="themeDark" type="button" aria-label="Tema preto (escuro)">🌙 PRETO</button>
+      <button id="themeLight" type="button" aria-label="Tema branco (claro)">☀️ BRANCO</button>
+    </div>
     <img class="appicon" src="icons/icon-512.png" alt="Ícone do ICE PHOTOS — floco de neve">
     <h1>ICE PHOTOS</h1>
     <p class="tag">Curador de fotos e <b>vídeos duplicados</b> ❄️<br>100% no aparelho · QR · iCloud automático · álbuns inteligentes</p>
@@ -271,20 +276,23 @@
     <a href="Dark/mockups-dark.html">Página completa 🌙</a>
   </div>
 
-  <footer>Prévia hospedada do ICE PHOTOS ❄️ · Versão 2.3 (com acesso ao iCloud)<br>O app nativo roda 100% no iPhone — fotos e vídeos ficam no aparelho/iCloud do usuário.<br>O laboratório roda só nesta aba; fechar a página apaga a análise.</footer>
+  <footer>Prévia hospedada do ICE PHOTOS ❄️ · Versão 2.4 (PRETO & BRANCO + iCloud)<br>O app nativo roda 100% no iPhone — fotos e vídeos ficam no aparelho/iCloud do usuário.<br>O laboratório roda só nesta aba; fechar a página apaga a análise.</footer>
   <noscript><p class="empty">⚠️ Ative o JavaScript para usar o laboratório inteligente do ICE PHOTOS.</p></noscript>
 </div>
 
 <script>
 "use strict";
 /* ================= Tema (persistido) ================= */
-const root = document.documentElement, themeBtn = document.getElementById("themeBtn");
-function applyTheme(t){ root.dataset.theme=t; themeBtn.textContent = t==="dark" ? "☀️" : "🌙"; }
-applyTheme(localStorage.getItem("icephotos-theme") || "dark");  // padrão Dark escolhido
-themeBtn.addEventListener("click", () => {
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
-  localStorage.setItem("icephotos-theme", next); applyTheme(next);
-});
+const root = document.documentElement;
+function applyTheme(t){
+  root.dataset.theme = t;
+  document.getElementById("themeDark").classList.toggle("active", t === "dark");
+  document.getElementById("themeLight").classList.toggle("active", t === "light");
+}
+function setTheme(t){ localStorage.setItem("icephotos-theme", t); applyTheme(t); }
+applyTheme(localStorage.getItem("icephotos-theme") || "dark");  // padrão: PRETO
+document.getElementById("themeDark").addEventListener("click", () => setTheme("dark"));
+document.getElementById("themeLight").addEventListener("click", () => setTheme("light"));
 
 /* ================= Estado ================= */
 const state = { items:[], filter:"all", uid:0, lastGroups:[], lastAlbums:[], compareURLs:[] };

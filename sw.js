@@ -1,7 +1,7 @@
 /* ICE PHOTOS — atalho responsivo v2.1
    HTML: network-first (sempre a versão nova quando online; cache só offline).
    Estáticos: cache-first com atualização em background. */
-const CACHE = "ice-photos-v4";
+const CACHE = "ice-photos-v5";
 const CORE = ["./", "index.html", "manifest.webmanifest",
               "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
