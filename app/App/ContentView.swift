@@ -155,6 +155,9 @@ private struct CollectionsView: View {
                     List {
                         Section {
                             Toggle("Baixar fotos do iCloud automaticamente", isOn: $viewModel.iCloudAutoSyncEnabled)
+                            Link(destination: URL(string: "https://www.icloud.com/photos")!) {
+                                Label("Abrir iCloud Fotos (icloud.com)", systemImage: "icloud.and.arrow.down")
+                            }
                             Text("\(viewModel.processedPhotoCount) fotos analisadas. Fotos novas que o iCloud sincronizar são analisadas sozinhas, sem você precisar reanalisar tudo.")
                                 .font(.caption).foregroundStyle(.secondary)
                         } header: {

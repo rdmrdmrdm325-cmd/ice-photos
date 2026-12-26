@@ -105,6 +105,7 @@ O ICE PHOTOS enxerga a biblioteca inteira — **local + iCloud** — sem nenhum 
 - **`prefetchLocalCache`** (`startCachingImages`) aquece o download do lote novo antes do OCR começar.
 - O toggle **"Baixar fotos do iCloud automaticamente"** (onboarding e aba Coleções) liga/desliga o monitor e persiste em `UserDefaults` (`icephotos.icloudAutoSync`, padrão: ligado).
 
+- **CloudKit (opcional):** para sincronizar sugestões/tags do ICE PHOTOS entre seus aparelhos, ative no Xcode: *Signing & Capabilities → + iCloud → iCloud Documents + CloudKit*, aponte o arquivo `App/IcePhotos.entitlements` (container `iCloud.com.icephotos.curator`, já incluído) e troque a inicialização do container em `IcePhotosApp` para `ModelConfiguration(..., cloudKitDatabase: .automatic)`. Sem isso, o app usa só a biblioteca de fotos do iCloud via PhotoKit (nada muda no uso).
 > Requisitos: *Fotos do iCloud* ativado no aparelho e permissão `authorized` ou `limited` (com acesso limitado, só os itens selecionados + álbuns marcados aparecem). Baixar thumbs de uma biblioteca grande consome rede na primeira análise — por isso pedimos sempre as menores renditions possíveis.
 
 ## 6. Performance, privacidade e acessibilidade
